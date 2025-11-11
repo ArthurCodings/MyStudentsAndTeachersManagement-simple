@@ -1,0 +1,799 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "学生管理系统 - 成绩管理模块",
+    "description": "学生管理系统中成绩管理相关的API接口文档，包括教师端的成绩增删改查功能和学生端的成绩查看功能",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "教师端-成绩管理",
+      "description": "教师对学生成绩的增删改查操作"
+    },
+    {
+      "name": "学生端-成绩查询",
+      "description": "学生查看自己的成绩信息"
+    }
+  ],
+  "paths": {
+    "/score": {
+      "get": {
+        "summary": "分页查询成绩列表",
+        "deprecated": false,
+        "description": "教师端分页查询学生成绩信息，支持按学号、姓名、班级、考试日期等条件筛选",
+        "tags": ["教师端-成绩管理"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从教师登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6NCwidXNlcm5hbWUiOiJjaGVuZmFuZ2ZhbmciLCJuYW1lIjoi6ZmI5biG5YehIiwiZXhwIjoxNjk4NDIzNjAwfQ.abc123def456",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "当前页码，默认为1",
+            "required": false,
+            "example": "1",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页显示条数，默认为10",
+            "required": false,
+            "example": "10",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "studentId",
+            "in": "query",
+            "description": "学号（模糊查询）",
+            "required": false,
+            "example": "S2023",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentName",
+            "in": "query",
+            "description": "学生姓名（模糊查询）",
+            "required": false,
+            "example": "王浩宇",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "className",
+            "in": "query",
+            "description": "班级名称（精确查询）",
+            "required": false,
+            "example": "2023级软件工程一班",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "beginDate",
+            "in": "query",
+            "description": "考试开始日期（格式：yyyy-MM-dd）",
+            "required": false,
+            "example": "2025-01-01",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "考试结束日期（格式：yyyy-MM-dd）",
+            "required": false,
+            "example": "2025-12-31",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "状态码，1表示成功，0表示失败"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "提示信息"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "description": "总记录数"
+                        },
+                        "rows": {
+                          "type": "array",
+                          "description": "当前页数据",
+                          "items": {
+                            "$ref": "#/components/schemas/Score"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "success": {
+                    "summary": "查询成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": {
+                        "total": 15,
+                        "rows": [
+                          {
+                            "id": 1,
+                            "studentId": "S2023002",
+                            "studentName": "王浩宇",
+                            "className": "2023级软件工程一班",
+                            "chinese": 85.50,
+                            "math": 92.00,
+                            "english": 88.50,
+                            "physics": 90.00,
+                            "chemistry": 87.50,
+                            "biology": 89.00,
+                            "totalScore": 532.50,
+                            "averageScore": 88.75,
+                            "examDate": "2025-01-15",
+                            "remark": "期末考试成绩优秀",
+                            "createdTime": "2025-04-25 22:29:36",
+                            "updatedTime": "2025-04-25 22:29:36"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效"
+          }
+        },
+        "security": [
+          {
+            "TeacherToken": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "新增成绩信息",
+        "deprecated": false,
+        "description": "教师端新增学生成绩信息，系统会自动计算总分和平均分",
+        "tags": ["教师端-成绩管理"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从教师登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6NCwidXNlcm5hbWUiOiJjaGVuZmFuZ2ZhbmciLCJuYW1lIjoi6ZmI5biG5YehIiwiZXhwIjoxNjk4NDIzNjAwfQ.abc123def456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentId": {
+                    "type": "string",
+                    "description": "学号（必填）"
+                  },
+                  "chinese": {
+                    "type": "number",
+                    "description": "语文成绩"
+                  },
+                  "math": {
+                    "type": "number",
+                    "description": "数学成绩"
+                  },
+                  "english": {
+                    "type": "number",
+                    "description": "英语成绩"
+                  },
+                  "physics": {
+                    "type": "number",
+                    "description": "物理成绩"
+                  },
+                  "chemistry": {
+                    "type": "number",
+                    "description": "化学成绩"
+                  },
+                  "biology": {
+                    "type": "number",
+                    "description": "生物成绩"
+                  },
+                  "examDate": {
+                    "type": "string",
+                    "description": "考试日期（格式：yyyy-MM-dd）"
+                  },
+                  "remark": {
+                    "type": "string",
+                    "description": "备注"
+                  }
+                },
+                "required": ["studentId"]
+              },
+              "example": {
+                "studentId": "S2023002",
+                "chinese": 85.50,
+                "math": 92.00,
+                "english": 88.50,
+                "physics": 90.00,
+                "chemistry": 87.50,
+                "biology": 89.00,
+                "examDate": "2025-01-15",
+                "remark": "期末考试"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "添加成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": null
+                    }
+                  },
+                  "failure": {
+                    "summary": "学号不存在",
+                    "value": {
+                      "code": 0,
+                      "msg": "学号不存在，请先添加学生信息！",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效"
+          }
+        },
+        "security": [
+          {
+            "TeacherToken": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "更新成绩信息",
+        "deprecated": false,
+        "description": "教师端更新学生成绩信息，系统会自动重新计算总分和平均分",
+        "tags": ["教师端-成绩管理"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从教师登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6NCwidXNlcm5hbWUiOiJjaGVuZmFuZ2ZhbmciLCJuYW1lIjoi6ZmI5biG5YehIiwiZXhwIjoxNjk4NDIzNjAwfQ.abc123def456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "成绩记录ID（必填）"
+                  },
+                  "studentId": {
+                    "type": "string",
+                    "description": "学号（必填）"
+                  },
+                  "chinese": {
+                    "type": "number",
+                    "description": "语文成绩"
+                  },
+                  "math": {
+                    "type": "number",
+                    "description": "数学成绩"
+                  },
+                  "english": {
+                    "type": "number",
+                    "description": "英语成绩"
+                  },
+                  "physics": {
+                    "type": "number",
+                    "description": "物理成绩"
+                  },
+                  "chemistry": {
+                    "type": "number",
+                    "description": "化学成绩"
+                  },
+                  "biology": {
+                    "type": "number",
+                    "description": "生物成绩"
+                  },
+                  "examDate": {
+                    "type": "string",
+                    "description": "考试日期（格式：yyyy-MM-dd）"
+                  },
+                  "remark": {
+                    "type": "string",
+                    "description": "备注"
+                  }
+                },
+                "required": ["id", "studentId"]
+              },
+              "example": {
+                "id": 1,
+                "studentId": "S2023002",
+                "chinese": 88.00,
+                "math": 95.00,
+                "english": 90.00,
+                "physics": 92.00,
+                "chemistry": 89.00,
+                "biology": 91.00,
+                "examDate": "2025-01-15",
+                "remark": "期末考试成绩优秀"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "更新成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": null
+                    }
+                  },
+                  "failure": {
+                    "summary": "学号不存在",
+                    "value": {
+                      "code": 0,
+                      "msg": "学号不存在，请检查学生信息！",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效"
+          }
+        },
+        "security": [
+          {
+            "TeacherToken": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "批量删除成绩信息",
+        "deprecated": false,
+        "description": "教师端批量删除学生成绩记录",
+        "tags": ["教师端-成绩管理"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从教师登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6NCwidXNlcm5hbWUiOiJjaGVuZmFuZ2ZhbmciLCJuYW1lIjoi6ZmI5biG5YehIiwiZXhwIjoxNjk4NDIzNjAwfQ.abc123def456",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "成绩ID列表，多个ID用逗号分隔",
+            "required": true,
+            "example": "1,2,3",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "删除成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": null
+                    }
+                  },
+                  "failure": {
+                    "summary": "删除失败",
+                    "value": {
+                      "code": 0,
+                      "msg": "删除失败！",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效"
+          }
+        },
+        "security": [
+          {
+            "TeacherToken": []
+          }
+        ]
+      }
+    },
+    "/score/{id}": {
+      "get": {
+        "summary": "根据ID查询成绩信息",
+        "deprecated": false,
+        "description": "教师端根据成绩ID查询详细信息，用于编辑回显",
+        "tags": ["教师端-成绩管理"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从教师登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6NCwidXNlcm5hbWUiOiJjaGVuZmFuZ2ZhbmciLCJuYW1lIjoi6ZmI5biG5YehIiwiZXhwIjoxNjk4NDIzNjAwfQ.abc123def456",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "成绩记录ID",
+            "required": true,
+            "example": "1",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Score"
+                    }
+                  }
+                },
+                "examples": {
+                  "success": {
+                    "summary": "查询成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": {
+                        "id": 1,
+                        "studentId": "S2023002",
+                        "studentName": "王浩宇",
+                        "className": "2023级软件工程一班",
+                        "chinese": 85.50,
+                        "math": 92.00,
+                        "english": 88.50,
+                        "physics": 90.00,
+                        "chemistry": 87.50,
+                        "biology": 89.00,
+                        "totalScore": 532.50,
+                        "averageScore": 88.75,
+                        "examDate": "2025-01-15",
+                        "remark": "期末考试成绩优秀",
+                        "createdTime": "2025-04-25 22:29:36",
+                        "updatedTime": "2025-04-25 22:29:36"
+                      }
+                    }
+                  },
+                  "not_found": {
+                    "summary": "记录不存在",
+                    "value": {
+                      "code": 0,
+                      "msg": "该成绩记录不存在",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效"
+          }
+        },
+        "security": [
+          {
+            "TeacherToken": []
+          }
+        ]
+      }
+    },
+    "/student/scores": {
+      "get": {
+        "summary": "学生查看个人成绩列表",
+        "deprecated": false,
+        "description": "学生端查看自己的所有成绩记录，按考试日期降序排列",
+        "tags": ["学生端-成绩查询"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从学生登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6Miwic3R1ZGVudElkIjoiUzIwMjMwMDIiLCJuYW1lIjoi546L5rW35a6HIiwidHlwZSI6InN0dWRlbnQiLCJleHAiOjE2OTg0MjM2MDB9.abc123def456",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Score"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "success": {
+                    "summary": "查询成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": [
+                        {
+                          "id": 1,
+                          "studentId": "S2023002",
+                          "studentName": "王浩宇",
+                          "className": "2023级软件工程一班",
+                          "chinese": 85.50,
+                          "math": 92.00,
+                          "english": 88.50,
+                          "physics": 90.00,
+                          "chemistry": 87.50,
+                          "biology": 89.00,
+                          "totalScore": 532.50,
+                          "averageScore": 88.75,
+                          "examDate": "2025-01-15",
+                          "remark": "期末考试成绩优秀",
+                          "createdTime": "2025-04-25 22:29:36",
+                          "updatedTime": "2025-04-25 22:29:36"
+                        }
+                      ]
+                    }
+                  },
+                  "no_scores": {
+                    "summary": "暂无成绩",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": []
+                    }
+                  },
+                  "invalid_token": {
+                    "summary": "令牌无效",
+                    "value": {
+                      "code": 0,
+                      "msg": "无效的学生令牌！",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效"
+          }
+        },
+        "security": [
+          {
+            "StudentToken": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Score": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "主键ID"
+          },
+          "studentId": {
+            "type": "string",
+            "description": "学号"
+          },
+          "studentName": {
+            "type": "string",
+            "description": "学生姓名"
+          },
+          "className": {
+            "type": "string",
+            "description": "所在班级"
+          },
+          "chinese": {
+            "type": "number",
+            "description": "语文成绩"
+          },
+          "math": {
+            "type": "number",
+            "description": "数学成绩"
+          },
+          "english": {
+            "type": "number",
+            "description": "英语成绩"
+          },
+          "physics": {
+            "type": "number",
+            "description": "物理成绩"
+          },
+          "chemistry": {
+            "type": "number",
+            "description": "化学成绩"
+          },
+          "biology": {
+            "type": "number",
+            "description": "生物成绩"
+          },
+          "totalScore": {
+            "type": "number",
+            "description": "总分（自动计算）"
+          },
+          "averageScore": {
+            "type": "number",
+            "description": "平均分（自动计算）"
+          },
+          "examDate": {
+            "type": "string",
+            "description": "考试日期（格式：yyyy-MM-dd）"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注"
+          },
+          "createdTime": {
+            "type": "string",
+            "description": "创建时间（格式：yyyy-MM-dd HH:mm:ss）"
+          },
+          "updatedTime": {
+            "type": "string",
+            "description": "更新时间（格式：yyyy-MM-dd HH:mm:ss）"
+          }
+        },
+        "required": ["id", "studentId", "studentName"]
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，1表示成功，0表示失败"
+          },
+          "msg": {
+            "type": "string",
+            "description": "提示信息"
+          },
+          "data": {
+            "description": "返回的数据"
+          }
+        },
+        "required": ["code", "msg"]
+      }
+    },
+    "securitySchemes": {
+      "TeacherToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "token",
+        "description": "教师JWT令牌，通过教师登录接口获取"
+      },
+      "StudentToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "token",
+        "description": "学生JWT令牌，通过学生登录接口获取"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发服务器"
+    }
+  ]
+}
+

@@ -1,0 +1,660 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "学生管理系统 - 学生模块",
+    "description": "学生管理系统中学生相关的API接口文档，包括学生登录、个人信息查看、班级信息查看等功能",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "学生认证",
+      "description": "学生登录相关接口"
+    },
+    {
+      "name": "学生信息",
+      "description": "学生个人信息和班级信息查看接口"
+    }
+  ],
+  "paths": {
+    "/student/login": {
+      "post": {
+        "summary": "学生登录",
+        "deprecated": false,
+        "description": "学生使用姓名和学号进行登录认证，登录成功后返回JWT令牌",
+        "tags": ["学生认证"],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "学生姓名"
+                  },
+                  "studentId": {
+                    "type": "string",
+                    "description": "学号"
+                  }
+                },
+                "required": [
+                  "name",
+                  "studentId"
+                ]
+              },
+              "example": {
+                "name": "王浩宇",
+                "studentId": "S2023002"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "状态码，1表示成功，0表示失败"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "提示信息"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "学生ID"
+                        },
+                        "studentId": {
+                          "type": "string",
+                          "description": "学号"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "学生姓名"
+                        },
+                        "token": {
+                          "type": "string",
+                          "description": "JWT令牌，有效期12小时"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "name",
+                        "token"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg"
+                  ]
+                },
+                "examples": {
+                  "success": {
+                    "summary": "登录成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": {
+                        "id": 2,
+                        "studentId": "S2023002",
+                        "name": "王浩宇",
+                        "token": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6Miwic3R1ZGVudElkIjoiUzIwMjMwMDIiLCJuYW1lIjoi546L5rW35a6HIiwidHlwZSI6InN0dWRlbnQiLCJleHAiOjE2OTg0MjM2MDB9.abc123def456ghi789"
+                      }
+                    }
+                  },
+                  "failure": {
+                    "summary": "登录失败",
+                    "value": {
+                      "code": 0,
+                      "msg": "学生姓名或学号错误！",
+                      "data": null
+                    }
+                  },
+                  "validation_error": {
+                    "summary": "参数验证失败",
+                    "value": {
+                      "code": 0,
+                      "msg": "学生姓名不能为空！",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/student/info": {
+      "get": {
+        "summary": "获取学生个人信息",
+        "deprecated": false,
+        "description": "通过JWT令牌获取当前登录学生的个人详细信息",
+        "tags": ["学生信息"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从学生登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6Miwic3R1ZGVudElkIjoiUzIwMjMwMDIiLCJuYW1lIjoi546L5rW35a6HIiwidHlwZSI6InN0dWRlbnQiLCJleHAiOjE2OTg0MjM2MDB9.abc123def456ghi789",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "学生个人信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "状态码，1表示成功，0表示失败"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "提示信息"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "学生ID"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "学生姓名"
+                        },
+                        "studentId": {
+                          "type": "string",
+                          "description": "学号"
+                        },
+                        "gender": {
+                          "type": "integer",
+                          "description": "性别（0-女，1-男）"
+                        },
+                        "phone": {
+                          "type": "string",
+                          "description": "手机号"
+                        },
+                        "address": {
+                          "type": "string",
+                          "description": "联系地址"
+                        },
+                        "className": {
+                          "type": "string",
+                          "description": "所在班级"
+                        },
+                        "absenceCount": {
+                          "type": "integer",
+                          "description": "旷课次数"
+                        },
+                        "demeritScore": {
+                          "type": "integer",
+                          "description": "违纪扣分"
+                        },
+                        "createdTime": {
+                          "type": "string",
+                          "description": "创建时间"
+                        },
+                        "updatedTime": {
+                          "type": "string",
+                          "description": "更新时间"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "studentId",
+                        "gender",
+                        "phone",
+                        "address",
+                        "className",
+                        "absenceCount",
+                        "demeritScore",
+                        "createdTime",
+                        "updatedTime"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg"
+                  ]
+                },
+                "examples": {
+                  "success": {
+                    "summary": "获取成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": {
+                        "id": 2,
+                        "name": "王浩宇",
+                        "studentId": "S2023002",
+                        "gender": 1,
+                        "phone": "13800020002",
+                        "address": "上海市徐汇区",
+                        "className": "2023级软件工程一班",
+                        "absenceCount": 0,
+                        "demeritScore": 0,
+                        "createdTime": "2025-04-25 22:29:36",
+                        "updatedTime": "2025-04-25 22:29:36"
+                      }
+                    }
+                  },
+                  "invalid_token": {
+                    "summary": "令牌无效",
+                    "value": {
+                      "code": 0,
+                      "msg": "无效的令牌！",
+                      "data": null
+                    }
+                  },
+                  "student_not_found": {
+                    "summary": "学生信息不存在",
+                    "value": {
+                      "code": 0,
+                      "msg": "学生信息不存在！",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 0,
+                  "msg": "无效的学生令牌！"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "StudentToken": []
+          }
+        ]
+      }
+    },
+    "/student/class": {
+      "get": {
+        "summary": "获取学生班级信息",
+        "deprecated": false,
+        "description": "通过JWT令牌获取当前登录学生所在班级的详细信息",
+        "tags": ["学生信息"],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "JWT令牌，从学生登录接口获取",
+            "required": true,
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6Miwic3R1ZGVudElkIjoiUzIwMjMwMDIiLCJuYW1lIjoi546L5rW35a6HIiwidHlwZSI6InN0dWRlbnQiLCJleHAiOjE2OTg0MjM2MDB9.abc123def456ghi789",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "班级信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "状态码，1表示成功，0表示失败"
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "提示信息"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "班级ID"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "班级名称"
+                        },
+                        "classroom": {
+                          "type": "string",
+                          "description": "班级教室"
+                        },
+                        "headTeacher": {
+                          "type": "string",
+                          "description": "班主任"
+                        },
+                        "startDate": {
+                          "type": "string",
+                          "description": "开课时间（格式：yyyy-MM-dd）"
+                        },
+                        "endDate": {
+                          "type": "string",
+                          "description": "结课时间（格式：yyyy-MM-dd）"
+                        },
+                        "statu": {
+                          "type": "string",
+                          "description": "开班状态"
+                        },
+                        "subjects": {
+                          "type": "string",
+                          "description": "授课科目"
+                        },
+                        "createdTime": {
+                          "type": "string",
+                          "description": "创建时间"
+                        },
+                        "updatedTime": {
+                          "type": "string",
+                          "description": "更新时间"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "classroom",
+                        "headTeacher",
+                        "startDate",
+                        "endDate",
+                        "statu",
+                        "subjects",
+                        "createdTime",
+                        "updatedTime"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg"
+                  ]
+                },
+                "examples": {
+                  "success": {
+                    "summary": "获取成功",
+                    "value": {
+                      "code": 1,
+                      "msg": "success",
+                      "data": {
+                        "id": 1,
+                        "name": "2023级软件工程一班",
+                        "classroom": "A301",
+                        "headTeacher": "李思思",
+                        "startDate": "2023-09-01",
+                        "endDate": "2024-06-30",
+                        "statu": "进行中",
+                        "subjects": "Java,数据库,数据结构",
+                        "createdTime": "2025-04-25 22:29:36",
+                        "updatedTime": "2025-04-29 20:29:24"
+                      }
+                    }
+                  },
+                  "no_class": {
+                    "summary": "未分配班级",
+                    "value": {
+                      "code": 0,
+                      "msg": "该学生尚未分配班级！",
+                      "data": null
+                    }
+                  },
+                  "class_not_found": {
+                    "summary": "班级信息不存在",
+                    "value": {
+                      "code": 0,
+                      "msg": "班级信息不存在！",
+                      "data": null
+                    }
+                  },
+                  "invalid_token": {
+                    "summary": "令牌无效",
+                    "value": {
+                      "code": 0,
+                      "msg": "无效的学生令牌！",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "未授权，令牌缺失或无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 0,
+                  "msg": "无效的学生令牌！"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "StudentToken": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StudentLoginRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "学生姓名"
+          },
+          "studentId": {
+            "type": "string",
+            "description": "学号"
+          }
+        },
+        "required": ["name", "studentId"]
+      },
+      "StudentLoginInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "学生ID"
+          },
+          "studentId": {
+            "type": "string",
+            "description": "学号"
+          },
+          "name": {
+            "type": "string",
+            "description": "学生姓名"
+          },
+          "token": {
+            "type": "string",
+            "description": "JWT令牌"
+          }
+        },
+        "required": ["id", "studentId", "name", "token"]
+      },
+      "Student": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "学生ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "学生姓名"
+          },
+          "studentId": {
+            "type": "string",
+            "description": "学号"
+          },
+          "gender": {
+            "type": "integer",
+            "description": "性别（0-女，1-男）"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号"
+          },
+          "address": {
+            "type": "string",
+            "description": "联系地址"
+          },
+          "className": {
+            "type": "string",
+            "description": "所在班级"
+          },
+          "absenceCount": {
+            "type": "integer",
+            "description": "旷课次数"
+          },
+          "demeritScore": {
+            "type": "integer",
+            "description": "违纪扣分"
+          },
+          "createdTime": {
+            "type": "string",
+            "description": "创建时间"
+          },
+          "updatedTime": {
+            "type": "string",
+            "description": "更新时间"
+          }
+        },
+        "required": ["id", "name", "studentId", "gender", "phone", "address", "className", "absenceCount", "demeritScore", "createdTime", "updatedTime"]
+      },
+      "Class": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "班级ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "班级名称"
+          },
+          "classroom": {
+            "type": "string",
+            "description": "班级教室"
+          },
+          "headTeacher": {
+            "type": "string",
+            "description": "班主任"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "开课时间"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "结课时间"
+          },
+          "statu": {
+            "type": "string",
+            "description": "开班状态"
+          },
+          "subjects": {
+            "type": "string",
+            "description": "授课科目"
+          },
+          "createdTime": {
+            "type": "string",
+            "description": "创建时间"
+          },
+          "updatedTime": {
+            "type": "string",
+            "description": "更新时间"
+          }
+        },
+        "required": ["id", "name", "classroom", "headTeacher", "startDate", "endDate", "statu", "subjects", "createdTime", "updatedTime"]
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，1表示成功，0表示失败"
+          },
+          "msg": {
+            "type": "string",
+            "description": "提示信息"
+          },
+          "data": {
+            "description": "返回的数据"
+          }
+        },
+        "required": ["code", "msg"]
+      }
+    },
+    "securitySchemes": {
+      "StudentToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "token",
+        "description": "学生JWT令牌，通过学生登录接口获取"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发服务器"
+    }
+  ],
+  "security": []
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ClassMapper">
+
+    <!--根据id批量删除班级信息-->
+    <delete id="delete">
+        delete from class where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--动态更新班级数据-->
+    <update id="update">
+        UPDATE class
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="classroom != null">classroom = #{classroom},</if>
+            <if test="headTeacher != null">head_teacher = #{headTeacher},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="statu != null">statu = #{statu},</if>
+            <if test="subjects != null">subjects = #{subjects},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            updated_time = #{updatedTime}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!--统计班级及其人数-->
+    <select id="countClassStudents" resultType="java.util.Map">
+        SELECT 
+            c.name, 
+            COUNT(s.id) AS count
+        FROM 
+            class c
+        LEFT JOIN 
+            student s ON c.name = s.class_name
+        GROUP BY 
+            c.name
+        ORDER BY 
+            count DESC
+    </select>
+
+</mapper>

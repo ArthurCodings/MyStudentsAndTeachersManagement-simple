@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.StudentMapper">
+
+    <!--条件查询学生信息-->
+    <select id="list" resultType="com.example.pojo.Student">
+        select *
+        from student
+        <where>
+            <if test="name != null and name != ''">
+                name like concat('%',#{name},'%')
+            </if>
+
+            <if test="studentId != null and studentId != ''">
+                and student_id like concat('%',#{studentId},'%')
+            </if>
+
+            <if test="gender != null">
+                and gender = #{gender}
+            </if>
+
+            <if test="className != null and className != ''">
+                and class_name = #{className}
+            </if>
+
+            <if test="begin != null and end != null">
+                and created_time between #{begin} and #{end}
+            </if>
+        </where>
+        order by updated_time desc
+    </select>
+
+    <!--根据id批量删除学生信息-->
+    <delete id="delete">
+        delete from student where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--动态更新学生数据-->
+    <update id="update">
+        UPDATE student
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="className != null">class_name = #{className},</if>
+            <if test="absenceCount != null">absence_count = #{absenceCount},</if>
+            <if test="demeritScore != null">demerit_score = #{demeritScore},</if>
+            updated_time = #{updatedTime}
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!--统计学生性别及人数-->
+    <select id="countStudentGender" resultType="java.util.Map">
+        SELECT
+            if(gender = 0, '女生', '男生') AS gender,
+            COUNT(*) AS count
+        FROM 
+            student 
+        GROUP BY 
+            gender
+        ORDER BY 
+            gender
+    </select>
+
+</mapper>

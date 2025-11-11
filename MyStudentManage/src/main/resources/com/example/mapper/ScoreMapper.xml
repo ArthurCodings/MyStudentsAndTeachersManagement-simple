@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ScoreMapper">
+
+    <!--条件查询成绩信息-->
+    <select id="list" resultType="com.example.pojo.Score">
+        select *
+        from score
+        <where>
+            <if test="studentId != null and studentId != ''">
+                student_id like concat('%',#{studentId},'%')
+            </if>
+
+            <if test="studentName != null and studentName != ''">
+                and student_name like concat('%',#{studentName},'%')
+            </if>
+
+            <if test="className != null and className != ''">
+                and class_name = #{className}
+            </if>
+
+            <if test="beginDate != null and endDate != null">
+                and exam_date between #{beginDate} and #{endDate}
+            </if>
+        </where>
+        order by exam_date desc, updated_time desc
+    </select>
+
+    <!--新增成绩信息-->
+    <insert id="add">
+        INSERT INTO score (student_id, student_name, class_name, chinese, math, english, 
+                          physics, chemistry, biology, total_score, average_score, 
+                          exam_date, remark, created_time, updated_time)
+        VALUES (#{studentId}, #{studentName}, #{className}, #{chinese}, #{math}, #{english}, 
+                #{physics}, #{chemistry}, #{biology}, #{totalScore}, #{averageScore}, 
+                #{examDate}, #{remark}, #{createdTime}, #{updatedTime})
+    </insert>
+
+    <!--根据id批量删除成绩信息-->
+    <delete id="delete">
+        delete from score where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--动态更新成绩数据-->
+    <update id="update">
+        UPDATE score
+        <set>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="studentName != null">student_name = #{studentName},</if>
+            <if test="className != null">class_name = #{className},</if>
+            <if test="chinese != null">chinese = #{chinese},</if>
+            <if test="math != null">math = #{math},</if>
+            <if test="english != null">english = #{english},</if>
+            <if test="physics != null">physics = #{physics},</if>
+            <if test="chemistry != null">chemistry = #{chemistry},</if>
+            <if test="biology != null">biology = #{biology},</if>
+            <if test="totalScore != null">total_score = #{totalScore},</if>
+            <if test="averageScore != null">average_score = #{averageScore},</if>
+            <if test="examDate != null">exam_date = #{examDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            updated_time = #{updatedTime}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>
+

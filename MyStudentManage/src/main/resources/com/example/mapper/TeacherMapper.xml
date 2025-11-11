@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace = "com.example.mapper.TeacherMapper">
+
+    <!--条件查询教师信息-->
+    <select id="list" resultType="com.example.pojo.Teacher">
+        select id,name,username,password,image,gender,age,college,phone,position,salary,created_time,updated_time
+        from teacher
+        <where>
+            <if test="name != null and name != ''">
+                name like concat('%',#{name},'%')
+            </if>
+
+            <if test="gender!= null ">
+                and gender = #{gender}
+            </if>
+
+            <if test="begin!= null and end!= null">
+                and created_time between #{begin} and #{end}
+            </if>
+        </where>
+        order by updated_time desc
+    </select>
+
+
+    <!--根据id批量删除教师信息-->
+    <delete id="delete">
+        delete from teacher where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--动态更新教师数据-->
+    <update id="update">
+        UPDATE teacher
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="username != null">username = #{username},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="college != null">college = #{college},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="salary != null">salary = #{salary},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            updated_time = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <!--统计报表的相关查询数据：查询职位以及其对应的人数-->
+    <select id="countTeacherPosition" resultType="java.util.Map">
+        SELECT position, COUNT(*) AS count
+        FROM teacher
+        GROUP BY position order by count
+    </select>
+
+    <!--统计性别与人数-->
+    <select id="countTeacherGender" resultType="java.util.Map">
+        SELECT
+            if(gender = 0 ,'女性教师', '男性教师') name,
+            COUNT(*) value
+        FROM teacher GROUP BY gender
+    </select>
+</mapper>
