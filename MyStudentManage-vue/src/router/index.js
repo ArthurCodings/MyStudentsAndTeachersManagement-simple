@@ -2,13 +2,11 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import IndexView from '../views/index/index.vue'
 import ClassView from '../views/class/index.vue'
-import CollegeView from '../views/college/index.vue'
+
 import LayoutView from '../views/layout/index.vue'
-import TeacherView from '../views/teacher/index.vue'
 import StudentView from '../views/student/index.vue'
 import LoginView from '../views/login/index.vue'
 import StuReportView from '../views/report/stu/index.vue'
-import TeaReportView from '../views/report/teacher/index.vue'
 import ScoreView from '../views/score/index.vue'
 
 // 学生端组件导入
@@ -32,9 +30,6 @@ const router = createRouter({
         {path: 'index',name: 'index',component: IndexView},
         {path: 'class',name: 'class',component: ClassView},
         {path: 'stu',name: 'stu',component: StudentView},
-        {path: 'college',name: 'college',component: CollegeView},
-        {path: 'teacher',name: 'teacher',component: TeacherView},
-        {path: 'teaReport',name: 'teaReport',component: TeaReportView},
         {path: 'stuReport',name: 'stuReport',component: StuReportView},
         {path: 'score',name: 'score',component: ScoreView},
       ]

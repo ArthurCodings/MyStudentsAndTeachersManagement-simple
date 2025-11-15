@@ -2,7 +2,7 @@
 import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { User, Avatar, School, Histogram, TrendCharts } from '@element-plus/icons-vue'
-import { getCollegeCountApi, getTeacherCountApi, getStudentCountApi, getClassCountApi } from '@/api/index.js'
+import { getStudentCountApi, getClassCountApi } from '@/api/index.js'
 import * as echarts from 'echarts'
 
 // 系统统计数据
@@ -43,28 +43,8 @@ const updateTime = () => {
   currentTime.value = `${hours}:${minutes}:${seconds}`
 }
 
-// 获取统计数据
-const getCollegeCount = async () => {
-  try {
-    const result = await getCollegeCountApi()
-    if (result.code == 1) {
-      statistics.value.collegeCount = result.data
-    }
-  } catch (error) {
-    console.error('获取学院数量失败', error)
-  }
-}
 
-const getTeacherCount = async () => {
-  try {
-    const result = await getTeacherCountApi()
-    if (result.code == 1) {
-      statistics.value.teacherCount = result.data
-    }
-  } catch (error) {
-    console.error('获取教师数量失败', error)
-  }
-}
+
 
 const getStudentCount = async () => {
   try {
@@ -148,19 +128,9 @@ const initPieChart = () => {
             itemStyle: { color: '#409EFF' }
           },
           { 
-            value: statistics.value.teacherCount, 
-            name: '教师',
-            itemStyle: { color: '#67C23A' }
-          },
-          { 
             value: statistics.value.classCount, 
             name: '班级',
             itemStyle: { color: '#E6A23C' }
-          },
-          { 
-            value: statistics.value.collegeCount, 
-            name: '学院',
-            itemStyle: { color: '#F56C6C' }
           }
         ]
       }
@@ -205,7 +175,7 @@ const initBarChart = () => {
     },
     xAxis: {
       type: 'category',
-      data: ['学生', '教师', '班级', '学院'],
+      data: ['学生',  '班级'],
       axisLabel: {
         interval: 0
       }
@@ -228,29 +198,11 @@ const initBarChart = () => {
             }
           },
           {
-            value: statistics.value.teacherCount,
-            itemStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: '#85d87d' },
-                { offset: 1, color: '#67C23A' }
-              ])
-            }
-          },
-          {
             value: statistics.value.classCount,
             itemStyle: {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                 { offset: 0, color: '#f6bd60' },
                 { offset: 1, color: '#E6A23C' }
-              ])
-            }
-          },
-          {
-            value: statistics.value.collegeCount,
-            itemStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: '#ff9a9e' },
-                { offset: 1, color: '#F56C6C' }
               ])
             }
           }
@@ -276,8 +228,6 @@ const initBarChart = () => {
 // 初始化所有数据
 const initData = async () => {
   await Promise.all([
-    getCollegeCount(),
-    getTeacherCount(),
     getStudentCount(),
     getClassCount()
   ])
@@ -320,7 +270,7 @@ onBeforeUnmount(() => {
             <el-icon class="title-icon"><TrendCharts /></el-icon>
             欢迎使用学生信息管理系统
           </h1>
-          <p class="welcome-subtitle">高效管理学生、教师、班级和学院信息</p>
+          <p class="welcome-subtitle">高效管理学生、班级信息</p>
         </div>
         <div class="banner-right">
           <div class="time-display">
@@ -350,19 +300,6 @@ onBeforeUnmount(() => {
         </el-card>
       </el-col>
       
-      <el-col :xs="12" :sm="12" :md="6" :lg="6">
-        <el-card class="stat-card teacher-card" shadow="hover">
-          <div class="card-content">
-            <div class="card-icon-wrapper">
-              <el-icon class="card-icon" :size="40"><Avatar /></el-icon>
-            </div>
-            <div class="card-info">
-              <div class="card-label">教师总数</div>
-              <div class="card-value">{{ statistics.teacherCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
       
       <el-col :xs="12" :sm="12" :md="6" :lg="6">
         <el-card class="stat-card class-card" shadow="hover">
@@ -378,19 +315,6 @@ onBeforeUnmount(() => {
         </el-card>
       </el-col>
       
-      <el-col :xs="12" :sm="12" :md="6" :lg="6">
-        <el-card class="stat-card college-card" shadow="hover">
-          <div class="card-content">
-            <div class="card-icon-wrapper">
-              <el-icon class="card-icon" :size="40"><Histogram /></el-icon>
-            </div>
-            <div class="card-info">
-              <div class="card-label">学院总数</div>
-              <div class="card-value">{{ statistics.collegeCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
     </el-row>
     
     <!-- 图表区域 -->
@@ -427,18 +351,6 @@ onBeforeUnmount(() => {
             <el-icon :size="32"><School /></el-icon>
           </div>
           <span class="link-text">班级管理</span>
-        </router-link>
-        <router-link to="/teacher" class="feature-link">
-          <div class="link-icon teacher-icon">
-            <el-icon :size="32"><Avatar /></el-icon>
-          </div>
-          <span class="link-text">教师管理</span>
-        </router-link>
-        <router-link to="/college" class="feature-link">
-          <div class="link-icon college-icon">
-            <el-icon :size="32"><Histogram /></el-icon>
-          </div>
-          <span class="link-text">学院管理</span>
         </router-link>
       </div>
     </el-card>

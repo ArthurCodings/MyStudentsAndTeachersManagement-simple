@@ -1,10 +1,5 @@
 import request from "@/utils/request";//引入request.js
 
-//获取学院数量
-export const getCollegeCountApi = () =>{
-    return request.get('/index/collegeCount')
-}
-
 //获取教师数量
 export const getTeacherCountApi = () =>{
     return request.get('/index/teacherCount')

@@ -23,60 +23,6 @@ public class TeacherServiceImpl implements TeacherService {
     @Autowired
     private TeacherMapper teacherMapper;
     
-    //分页查询教师信息
-    @Override
-    public PageResult<Teacher> page(TeacherQueryParam teacherQueryParam) {
-        //1、设置分页参数
-        PageHelper.startPage(teacherQueryParam.getPageNum(), teacherQueryParam.getPageSize());
-        //2、执行查询操作，PageHelper会自动拦截并处理分页查询；
-        //注意：查询操作必须在PageHelper.startPage()之后执行，而且只会对紧随其后的第一个查询操作生效
-        List<Teacher> rows = teacherMapper.list(teacherQueryParam);
-        //3、获取分页查询结果
-        Page<Teacher> p = (Page<Teacher>) rows;
-        //4、封装并返回分页结果
-        return new PageResult<>(p.getTotal(), p.getResult());
-    }
-    
-    //添加教师信息
-    @Override
-    public boolean add(Teacher teacher) {
-        //校验手机号以及用户名是否已经存在
-        if (teacherMapper.getTeacherByUsername(teacher.getUsername()) != null) {
-            return false;
-        }
-        if (teacherMapper.getTeacherByPhone(teacher.getPhone()) != null) {
-            return false;
-        }
-        teacher.setCreatedTime(LocalDateTime.now());
-        teacher.setUpdatedTime(LocalDateTime.now());
-        return teacherMapper.add(teacher) != 0;
-    }
-    
-    //删除教师信息
-    @Override
-    public Integer delete(List<Integer> ids) {
-        return teacherMapper.delete(ids);
-    }
-    
-    //查询回显教师数据
-    @Override
-    public Teacher getTeacherById(Integer id) {
-        return teacherMapper.getTeacherById(id);
-    }
-    
-    //修改教师信息
-    @Override
-    public boolean update(Teacher teacher) {
-        //校验手机号以及用户名是否已经存在（排除自身）
-        if (teacherMapper.getTeacherByUsernameExcludeSelf(teacher.getUsername(), teacher.getId()) != null) {
-            return false;
-        }
-        if (teacherMapper.getTeacherByPhoneExcludeSelf(teacher.getPhone(), teacher.getId()) != null) {
-            return false;
-        }
-        teacher.setUpdatedTime(LocalDateTime.now());
-        return teacherMapper.update(teacher) != 0;
-    }
     
     @Override
     public LoginInfo login(Teacher teacher) {
@@ -96,5 +42,12 @@ public class TeacherServiceImpl implements TeacherService {
         }
         //3、不存在返回null
         return null;
+    }
+
+
+    @Override
+    public Teacher getTeacherById(Integer id) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getTeacherById'");
     }
 }

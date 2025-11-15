@@ -36,7 +36,7 @@ onMounted(()=>{
 
 //修改密码
 const changePassword = () => {
-  ElMessage.info('修改密码功能开发中...')
+  ElMessage.info('请前往数据库手动修改密码')
 }
 
 //退出登录
@@ -135,32 +135,13 @@ const logout = () => {
               </el-menu-item>
             </el-sub-menu>
             
-            <!-- 系统信息管理 -->
-            <el-sub-menu index="/system">
-              <template #title>
-                <el-icon><Tools /></el-icon>
-                <span>系统信息管理</span>
-              </template>
-              <el-menu-item index="/college">
-                <el-icon><HelpFilled /></el-icon>
-                <span>学院管理</span>
-              </el-menu-item>
-              <el-menu-item index="/teacher">
-                <el-icon><Avatar /></el-icon>
-                <span>教师管理</span>
-              </el-menu-item>
-            </el-sub-menu>
 
             <!-- 数据统计管理 -->
-            <el-sub-menu index="/report">
-              <template #title>
+            <!-- <el-sub-menu index="/report"> -->
+              <!-- <template #title>
                 <el-icon><Histogram /></el-icon>
                 <span>数据统计管理</span>
-              </template>
-              <el-menu-item index="/teaReport">
-                <el-icon><InfoFilled /></el-icon>
-                <span>教师信息统计</span>
-              </el-menu-item>
+              </template> -->
               <el-menu-item index="/stuReport">
                 <el-icon><Share /></el-icon>
                 <span>学生信息统计</span>
@@ -169,7 +150,7 @@ const logout = () => {
                 <el-icon><DataAnalysis /></el-icon>
                 <span>成绩信息管理</span>
               </el-menu-item>
-            </el-sub-menu>
+            <!-- </el-sub-menu> -->
           </el-menu>
         </el-aside>
         

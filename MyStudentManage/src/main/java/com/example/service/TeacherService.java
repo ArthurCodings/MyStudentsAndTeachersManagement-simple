@@ -11,14 +11,7 @@ import java.util.List;
 
 public interface TeacherService {
     
-    PageResult<Teacher> page(TeacherQueryParam teacherQueryParam);
-    boolean add(Teacher teacher);
-    
-    Integer delete(List<Integer> ids);
-    
     Teacher getTeacherById(Integer id);
-    
-    boolean update(Teacher teacher);
     
     LoginInfo login(Teacher teacher);
 }
